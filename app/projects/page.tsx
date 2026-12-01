@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import ProjectApiList from '@/components/ProjectApiList';
 import ProjectSearch from '@/components/ProjectSearch';
 
@@ -45,6 +46,12 @@ async function ProjectsContent({ searchParams }: ProjectsPageProps) {
         <p className="text-lg text-gray-800">
           I&apos;m a full-stack developer learning Next.js and React. Here are some of my recent projects.
         </p>
+        <Link
+          className="mt-6 inline-block rounded bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800"
+          href="/api/projects/create"
+        >
+          Create project
+        </Link>
       </section>
       <Suspense
         fallback={
