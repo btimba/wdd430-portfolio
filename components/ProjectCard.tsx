@@ -7,6 +7,7 @@ interface ProjectCardProps {
   description: string;
   technologies: string[];
   link?: string | null;
+  canManage?: boolean;
 }
         
 export default function ProjectCard({
@@ -15,10 +16,19 @@ export default function ProjectCard({
   description,
   technologies,
   link,
+  canManage = false,
 }: ProjectCardProps) {
   return (
     <article className="p-4 border-l-4 border-blue-600 bg-white rounded shadow-sm">
-      <h3 className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
+      <h3 className="text-xl font-bold text-gray-900 mb-2">
+        {id !== undefined ? (
+          <Link className="hover:underline" href={`/projects/${id}`}>
+            {title}
+          </Link>
+        ) : (
+          title
+        )}
+      </h3>
       <p className="text-gray-800 mb-3">{description}</p>
       <p className="text-sm text-gray-800">
         <strong>Technologies:</strong> {technologies.join(', ')}
@@ -28,11 +38,11 @@ export default function ProjectCard({
           <a href={link} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">View Project</a>
         </p>
       )}
-      {id !== undefined && (
+      {canManage && id !== undefined && (
         <div className="mt-4 flex items-center gap-4">
           <Link
             className="text-blue-700 hover:underline"
-            href={`/projects/${id}/edit`}
+            href={`/dashboard/projects/${id}/edit`}
           >
             Edit
           </Link>

@@ -1,6 +1,7 @@
 'use server';
 
 import { sql } from '@vercel/postgres';
+import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import {
@@ -25,10 +26,17 @@ function validationErrors(error: {
   return { errors: error.issues.map((issue) => issue.message) };
 }
 
+async function requireAuthenticatedUser() {
+  const session = await auth();
+  if (!session?.user) throw new Error('Not authenticated');
+  return session;
+}
+
 export async function createProject(
   _previousState: ProjectFormState,
   formData: FormData,
 ): Promise<ProjectFormState> {
+  await requireAuthenticatedUser();
   const result = validateProjectForm(formData);
   if (!result.success) return validationErrors(result.error);
 
@@ -44,8 +52,9 @@ export async function createProject(
     )
   `;
 
+  revalidatePath('/dashboard');
   revalidatePath('/projects');
-  redirect('/projects');
+  redirect('/dashboard');
 }
 
 export async function updateProject(
@@ -53,6 +62,7 @@ export async function updateProject(
   _previousState: ProjectFormState,
   formData: FormData,
 ): Promise<ProjectFormState> {
+  await requireAuthenticatedUser();
   const parsedId = ProjectIdSchema.safeParse(projectId);
   if (!parsedId.success) return validationErrors(parsedId.error);
 
@@ -74,11 +84,13 @@ export async function updateProject(
     return { errors: ['Project not found.'] };
   }
 
+  revalidatePath('/dashboard');
   revalidatePath('/projects');
-  redirect('/projects');
+  redirect('/dashboard');
 }
 
 export async function deleteProject(formData: FormData): Promise<void> {
+  await requireAuthenticatedUser();
   const parsedId = ProjectIdSchema.safeParse(formData.get('id'));
   if (!parsedId.success) throw new Error('Invalid project ID.');
 
@@ -91,6 +103,7 @@ export async function deleteProject(formData: FormData): Promise<void> {
     throw new Error('Project not found.');
   }
 
+  revalidatePath('/dashboard');
   revalidatePath('/projects');
-  redirect('/projects');
+  redirect('/dashboard');
 }

@@ -40,3 +40,4 @@ export async function getProjectById(id: number): Promise<Project | null> {
   const { rows } = await sql<Project>`SELECT * FROM projects WHERE id = ${id}`;
   return rows[0] ?? null;
 }
+

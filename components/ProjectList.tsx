@@ -10,13 +10,18 @@ interface Project {
 
 interface ProjectListProps {
   projects: Project[];
+  canManage?: boolean;
 }
 
-export default function ProjectList({ projects }: ProjectListProps) {
+export default function ProjectList({ projects, canManage = false }: ProjectListProps) {
   return (
     <section className="grid gap-4 md:grid-cols-2">
       {projects.map((project) => (
-        <ProjectCard key={project.id ?? project.title} {...project} />
+        <ProjectCard
+          key={project.id ?? project.title}
+          {...project}
+          canManage={canManage}
+        />
       ))}
     </section>
   );
